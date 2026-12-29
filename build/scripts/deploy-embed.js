@@ -31,12 +31,14 @@ const CFG_DIR    = path.resolve(__dirname, '..');
 
 let PUBLISHER_URL;
 
-const EDITORS = [
+const { filterEditors } = require('./lib/product-profile');
+
+const EDITORS = filterEditors([
     'documenteditor',
     'spreadsheeteditor',
     'presentationeditor',
     'visioeditor',
-];
+]);
 
 // Same pattern as inline-svgs.js — handles ?__inline=true scripts only.
 const SCRIPT_RE = /<script.+?src=["']([^"']+?)["'].*?>\s*<\/script>/g;

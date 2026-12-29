@@ -31,14 +31,16 @@ const SRC_ROOT = REPO_ROOT;
 const APPS_SRC = path.join(REPO_ROOT, 'apps');
 const APPS_OUT = path.join(BUILD_ROOT, 'web-apps', 'apps');
 
-const DIRS = [
+const { filterEditorSubpaths } = require('./lib/product-profile');
+
+const DIRS = filterEditorSubpaths([
     { editor: 'documenteditor',     subpath: 'main'  },
     { editor: 'spreadsheeteditor',  subpath: 'main'  },
     { editor: 'presentationeditor', subpath: 'main'  },
     { editor: 'pdfeditor',          subpath: 'main'  },
     { editor: 'visioeditor',        subpath: 'main'  },
     { editor: 'documenteditor',     subpath: 'forms' },
-];
+]);
 
 async function main() {
     const { themeVal } = await import('../theme.config.mjs');

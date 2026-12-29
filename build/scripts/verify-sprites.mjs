@@ -74,7 +74,11 @@
 
 import fs from 'fs';
 import path from 'path';
+import { createRequire } from 'module';
 import { fileURLToPath, pathToFileURL } from 'url';
+
+const require = createRequire(import.meta.url);
+const { isWordOnly, isOfficeSuite, filterEditors } = require('./lib/product-profile');
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -285,9 +289,12 @@ export function verify(apps, { gated = EDITOR_GATED, hard = HARD } = {}) {
     const requestedAnywhere = new Set();
     const pageEditors = new Set();
 
-    const editors = fs.readdirSync(apps, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name).sort();
+    const editors = filterEditors(
+        fs.readdirSync(apps, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name).sort()
+    );
     for (const editor of editors) {
         for (const sub of SUBPATHS) {
+            if ((isWordOnly() || isOfficeSuite()) && sub === 'forms') continue;
             const dir = path.join(apps, editor, sub);
             if (!fs.existsSync(dir)) continue;
             for (const name of fs.readdirSync(dir).filter(f => f.endsWith('.html.deploy')).sort()) {

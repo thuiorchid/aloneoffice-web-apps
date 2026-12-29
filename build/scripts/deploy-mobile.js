@@ -42,12 +42,14 @@ if (!BUILD_ROOT) {
 const APPS_SRC = path.join(REPO_ROOT, 'apps');
 const APPS_OUT = path.join(BUILD_ROOT, 'web-apps', 'apps');
 
-const MOBILE_EDITORS = [
+const { filterEditors } = require('./lib/product-profile');
+
+const MOBILE_EDITORS = filterEditors([
     'documenteditor',
     'spreadsheeteditor',
     'presentationeditor',
     'visioeditor',
-];
+]);
 
 function deployEditor(editor) {
     const src  = path.join(APPS_SRC, editor, 'mobile');

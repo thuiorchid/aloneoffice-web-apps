@@ -33,15 +33,19 @@ const BUILD_ROOT = process.env.BUILD_ROOT
     ? path.resolve(process.env.BUILD_ROOT)
     : path.resolve(__dirname, '../../deploy');
 
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
+const { isWordOnly, filterEditors, includeForms } = require('./lib/product-profile');
+
 const BUILD_OUT = path.join(BUILD_ROOT, 'web-apps');
 
 // Set by build-pipeline.js. Bundles checked with { fresh: true } must have been
 // written by this run: a killed webpack leaves the previous build's bundle in place.
 const BUILD_STARTED_AT_MS = Number(process.env.BUILD_STARTED_AT_MS) || 0;
 
-const EDITORS        = ['documenteditor', 'spreadsheeteditor', 'presentationeditor', 'visioeditor', 'pdfeditor'];
-const EMBED_EDITORS  = ['documenteditor', 'spreadsheeteditor', 'presentationeditor', 'visioeditor'];
-const MOBILE_EDITORS = ['documenteditor', 'spreadsheeteditor', 'presentationeditor', 'visioeditor'];
+const EDITORS        = filterEditors(['documenteditor', 'spreadsheeteditor', 'presentationeditor', 'visioeditor', 'pdfeditor']);
+const EMBED_EDITORS  = filterEditors(['documenteditor', 'spreadsheeteditor', 'presentationeditor', 'visioeditor']);
+const MOBILE_EDITORS = filterEditors(['documenteditor', 'spreadsheeteditor', 'presentationeditor', 'visioeditor']);
 
 let failed = false;
 
@@ -102,8 +106,10 @@ for (const ed of EDITORS) {
 checkFile('apps/common/main/resources/img/doc-formats/formats@2.5x.svg');
 
 // ---- forms ------------------------------------------------------------------
-checkFile('apps/documenteditor/forms/app.js', { fresh: true });
-checkFile('apps/documenteditor/forms/code.js', { fresh: true });
+if (includeForms()) {
+    checkFile('apps/documenteditor/forms/app.js', { fresh: true });
+    checkFile('apps/documenteditor/forms/code.js', { fresh: true });
+}
 
 // ---- mobile -------------------------------------------------------------
 for (const ed of MOBILE_EDITORS) {
@@ -155,14 +161,16 @@ for (const ed of MOBILE_EDITORS) {
 // fixed here; this scope only avoids failing THIS check on it.
 const EXPECTED_UNRESOLVED_INLINE = /^\.\.(?:\/\.\.){3}\/sdkjs\/common\/device_scale\.js\?__inline=true$/;
 
-const INLINE_MANAGED_DIRS = [
-    'documenteditor/main', 'documenteditor/forms', 'documenteditor/embed',
-    'spreadsheeteditor/main', 'spreadsheeteditor/embed',
-    'presentationeditor/main', 'presentationeditor/embed',
-    'pdfeditor/main',
-    'visioeditor/main', 'visioeditor/embed',
-    'common',
-];
+const INLINE_MANAGED_DIRS = isWordOnly()
+    ? ['documenteditor/main', 'documenteditor/embed', 'common']
+    : [
+        'documenteditor/main', 'documenteditor/forms', 'documenteditor/embed',
+        'spreadsheeteditor/main', 'spreadsheeteditor/embed',
+        'presentationeditor/main', 'presentationeditor/embed',
+        'pdfeditor/main',
+        'visioeditor/main', 'visioeditor/embed',
+        'common',
+    ];
 
 function findHtmlFiles(dir) {
     let out = [];

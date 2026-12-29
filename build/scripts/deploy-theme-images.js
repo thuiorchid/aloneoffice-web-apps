@@ -26,12 +26,14 @@ const THEME      = process.env.THEME || 'euro-office';
 
 const IMG_SRC = path.join(REPO_ROOT, 'theme', THEME, 'assets', 'img');
 
-const EDITORS = [
+const { filterEditors } = require('./lib/product-profile');
+
+const EDITORS = filterEditors([
     'documenteditor',
     'spreadsheeteditor',
     'presentationeditor',
     'visioeditor',
-];
+]);
 
 const APPS_OUT = path.join(BUILD_ROOT, 'web-apps', 'apps');
 

@@ -86,13 +86,15 @@ function writeSprite(srcs, destFile, inline) {
 
 // ---- sprite definitions -----------------------------------------------------
 
-const EDITORS = [
+const { filterEditors } = require('./lib/product-profile');
+
+const EDITORS = filterEditors([
     { name: 'word',  dir: 'documenteditor'     },
     { name: 'cell',  dir: 'spreadsheeteditor'  },
     { name: 'slide', dir: 'presentationeditor' },
     { name: 'pdf',   dir: 'pdfeditor'          },
     { name: 'draw',  dir: 'visioeditor'        },
-];
+]);
 
 function toolbarSrcs(editorDir) {
     const common = path.join(APPS, 'common', 'main', 'resources', 'img', 'toolbar', 'v2', '2.5x');

@@ -24,7 +24,9 @@ const BUILD_ROOT = process.env.BUILD_ROOT
 
 const APPS_OUT = path.join(BUILD_ROOT, 'web-apps', 'apps');
 
-const DIRS = [
+const { filterEditorSubpaths } = require('./lib/product-profile');
+
+const DIRS = filterEditorSubpaths([
     { editor: 'documenteditor',     subpath: 'main'  },
     { editor: 'spreadsheeteditor',  subpath: 'main'  },
     { editor: 'presentationeditor', subpath: 'main'  },
@@ -32,7 +34,7 @@ const DIRS = [
     { editor: 'visioeditor',        subpath: 'main'  },
     { editor: 'documenteditor',     subpath: 'forms' },
     { editor: 'common',             subpath: ''      },
-];
+]);
 
 // Mirror grunt-inline's exact regexes.
 const INLINE_RE = /<inline.+?src=["']([^"']+?)["']\s*?\/>/g;

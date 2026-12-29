@@ -23,7 +23,11 @@
 
 import fs from 'fs';
 import path from 'path';
+import { createRequire } from 'module';
 import { fileURLToPath } from 'url';
+
+const require = createRequire(import.meta.url);
+const { filterEditors, includeForms } = require('./lib/product-profile');
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -33,21 +37,23 @@ const BUILD_ROOT = process.env.BUILD_ROOT
 
 const BUILD_OUT = path.join(BUILD_ROOT, 'web-apps');
 
-const EDITORS = [
+const EDITORS = filterEditors([
     'documenteditor',
     'spreadsheeteditor',
     'presentationeditor',
     'visioeditor',
     'pdfeditor',
-];
+]);
 
 const BUNDLES = [
     ...EDITORS.flatMap(ed => [
         { label: `${ed}/main/app.js`,  path: path.join(BUILD_OUT, `apps/${ed}/main/app.js`) },
         { label: `${ed}/main/code.js`, path: path.join(BUILD_OUT, `apps/${ed}/main/code.js`) },
     ]),
-    { label: 'documenteditor/forms/app.js',  path: path.join(BUILD_OUT, 'apps/documenteditor/forms/app.js') },
-    { label: 'documenteditor/forms/code.js', path: path.join(BUILD_OUT, 'apps/documenteditor/forms/code.js') },
+    ...(includeForms() ? [
+        { label: 'documenteditor/forms/app.js',  path: path.join(BUILD_OUT, 'apps/documenteditor/forms/app.js') },
+        { label: 'documenteditor/forms/code.js', path: path.join(BUILD_OUT, 'apps/documenteditor/forms/code.js') },
+    ] : []),
 ];
 
 const TOKEN_RE = /\{\{[A-Z0-9_]+\}\}/g;

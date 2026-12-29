@@ -41,13 +41,15 @@ if (!BUILD_ROOT) {
 
 const BUILD_OUT = path.join(BUILD_ROOT, 'web-apps');
 
-const EDITORS = [
+const { filterEditors } = require('./lib/product-profile');
+
+const EDITORS = filterEditors([
     'documenteditor',
     'spreadsheeteditor',
     'presentationeditor',
     'visioeditor',
     'pdfeditor',
-];
+]);
 
 // Mirrors grunt's _encode() + fallback semantics: encode env var then fall back
 // to the raw (un-encoded) default string if the var is absent.

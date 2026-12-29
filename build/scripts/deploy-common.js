@@ -57,20 +57,24 @@ function deploySDK() {
         copyDirFiltered(commonSrc, commonOut, { include: [pattern] });
     }
 
-    // word: sdk-*.js
+const { isWordOnly } = require('./lib/product-profile');
+
+// word: sdk-*.js
     copyDirFiltered(path.join(SDKJS_ROOT, 'word'), path.join(sdkOut, 'word'),
         { include: ['sdk-*.js'] });
 
-    // cell: css and sdk-*.js
-    copyDirFiltered(path.join(SDKJS_ROOT, 'cell', 'css'), path.join(sdkOut, 'cell', 'css'),
-        { include: ['*.css'] });
-    copyDirFiltered(path.join(SDKJS_ROOT, 'cell'), path.join(sdkOut, 'cell'),
-        { include: ['sdk-*.js'] });
+    if (!isWordOnly()) {
+        // cell: css and sdk-*.js
+        copyDirFiltered(path.join(SDKJS_ROOT, 'cell', 'css'), path.join(sdkOut, 'cell', 'css'),
+            { include: ['*.css'] });
+        copyDirFiltered(path.join(SDKJS_ROOT, 'cell'), path.join(sdkOut, 'cell'),
+            { include: ['sdk-*.js'] });
 
-    // slide: themes tree and sdk-*.js
-    copyDir(path.join(SDKJS_ROOT, 'slide', 'themes'), path.join(sdkOut, 'slide', 'themes'));
-    copyDirFiltered(path.join(SDKJS_ROOT, 'slide'), path.join(sdkOut, 'slide'),
-        { include: ['sdk-*.js'] });
+        // slide: themes tree and sdk-*.js
+        copyDir(path.join(SDKJS_ROOT, 'slide', 'themes'), path.join(sdkOut, 'slide', 'themes'));
+        copyDirFiltered(path.join(SDKJS_ROOT, 'slide'), path.join(sdkOut, 'slide'),
+            { include: ['sdk-*.js'] });
+    }
 
     // desktop: AllFonts.js
     copyFile(

@@ -361,6 +361,7 @@ div {
 
             var key = document.getElementById('keyData').getAttribute('data-json');
             var documentType = "<%= documentType %>";
+            var singleUser = <%= typeof singleUser !== 'undefined' && singleUser ? 'true' : 'false' %>;
             var userAuth = JSON.parse(document.getElementById('userAuthJsonData').getAttribute('data-json'));
             var token = "<%= token %>";
             var queryParams = JSON.parse(document.getElementById('queryParamsJsonData').getAttribute('data-json'));
@@ -388,8 +389,8 @@ div {
 			let customizationSaveAs = (fileInfo.SupportsUpdate || canEdit) && !fileInfo.UserCanNotWriteRelative;
 			let customizationFormSubmit = queryParams.formsubmit === "1";
 			let permissionsEdit = !fileInfo.ReadOnly && (!fileInfo.UserCanOnlyComment && fileInfo.UserCanWrite) && !customizationFormSubmit;
-			const permissionsReview = (fileInfo.UserCanOnlyComment || fileInfo.SupportsReviewing===false) ? false : (fileInfo.UserCanReview===false ? false : fileInfo.UserCanReview);
-			const permissionsComment = permissionsEdit || !!fileInfo.UserCanOnlyComment;
+			const permissionsReview = singleUser ? false : ((fileInfo.UserCanOnlyComment || fileInfo.SupportsReviewing===false) ? false : (fileInfo.UserCanReview===false ? false : fileInfo.UserCanReview));
+			const permissionsComment = singleUser ? false : (permissionsEdit || !!fileInfo.UserCanOnlyComment);
 			let permissionsFillForm = permissionsEdit || customizationFormSubmit;
 			sessionId = userAuth.userSessionId;
 			var config = {
@@ -423,7 +424,7 @@ div {
                         "comment": permissionsComment,
                         "copy": fileInfo.CopyPasteRestrictions!=="CurrentDocumentOnly" && fileInfo.CopyPasteRestrictions!=="BlockAll",
                         "print": !fileInfo.DisablePrint && !fileInfo.HidePrintOption,
-                        "chat": queryParams.dchat!=="1",
+                        "chat": !singleUser && queryParams.dchat!=="1",
                         "fillForms": permissionsFillForm
 					}
 				},
@@ -448,6 +449,7 @@ div {
                             "www": fileInfo.BreadcrumbBrandUrl
                         },
                         "submitForm": customizationFormSubmit && customizationSaveAs,
+                        "forcesave": singleUser ? true : undefined,
                         "uiTheme": queryParams.thm==="1" ? "default-light" : (queryParams.thm==="2" ? "default-dark" : undefined)
 					},
                     "coEditing": {
@@ -493,7 +495,13 @@ div {
                 }
             }
 
-            postMessageOrigin = fileInfo.PostMessageOrigin || "*";
+            var fallbackOrigin = "*";
+            try {
+                if (userAuth && userAuth.wopiSrc) {
+                    fallbackOrigin = new URL(userAuth.wopiSrc).origin;
+                }
+            } catch (e) {}
+            postMessageOrigin = fileInfo.PostMessageOrigin || fallbackOrigin;
             if (postMessageOrigin && (typeof postMessageOrigin === 'string') && postMessageOrigin.charAt(postMessageOrigin.length-1)=='/')
                 postMessageOrigin = postMessageOrigin.substring(0, postMessageOrigin.length - 1);
             lang = config.editorConfig.lang;

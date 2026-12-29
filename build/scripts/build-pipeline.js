@@ -41,6 +41,14 @@ const COMMON_JSON = JSON.parse(fs.readFileSync(path.join(BUILD_DIR, 'common.json
 
 // ---- env resolution ---------------------------------------------------------
 
+const {
+    PRODUCT_PROFILE,
+    isWordOnly,
+    isOfficeSuite,
+    includeForms,
+    includeReporter,
+} = require('./lib/product-profile');
+
 const BUILD_ROOT = process.env.BUILD_ROOT
     ? path.resolve(process.env.BUILD_ROOT)
     : path.resolve(BUILD_DIR, '..', 'deploy');
@@ -80,6 +88,7 @@ const CHILD_ENV = {
     BUILD_NUMBER,
     THEME,
     NODE_ENV,
+    PRODUCT_PROFILE,
     BUILD_STARTED_AT_MS,
     // Never inherit watch mode from the parent shell — a watching mobile child
     // (webpack.config.js: watch === WATCH==='1') never exits and hangs the pipeline.
@@ -219,16 +228,29 @@ async function phase(title, taskSpecs) {
 const node = process.execPath; // same node version as the parent
 const wp   = path.join(BUILD_DIR, 'node_modules', '.bin', 'webpack');
 
-const WEBPACK_CONFIGS = [
-    'webpack.documenteditor.mjs',
-    'webpack.spreadsheeteditor.mjs',
-    'webpack.presentationeditor.mjs',
-    'webpack.visioeditor.mjs',
-    'webpack.pdfeditor.mjs',
-    'webpack.forms.mjs',
-];
+const WEBPACK_CONFIGS = isWordOnly()
+    ? ['webpack.documenteditor.mjs']
+    : isOfficeSuite()
+        ? [
+            'webpack.documenteditor.mjs',
+            'webpack.spreadsheeteditor.mjs',
+            'webpack.presentationeditor.mjs',
+            'webpack.pdfeditor.mjs',
+        ]
+        : [
+            'webpack.documenteditor.mjs',
+            'webpack.spreadsheeteditor.mjs',
+            'webpack.presentationeditor.mjs',
+            'webpack.visioeditor.mjs',
+            'webpack.pdfeditor.mjs',
+            ...(includeForms() ? ['webpack.forms.mjs'] : []),
+        ];
 
-const MOBILE_EDITORS = ['word', 'cell', 'slide', 'visio'];
+const MOBILE_EDITORS = isWordOnly()
+    ? ['word']
+    : isOfficeSuite()
+        ? ['word', 'cell', 'slide']
+        : ['word', 'cell', 'slide', 'visio'];
 const FRAMEWORK7_DIR = path.join(REPO_ROOT, 'vendor', 'framework7-react');
 
 async function main() {
@@ -239,6 +261,7 @@ async function main() {
         `  BUILD_ROOT       ${BUILD_ROOT}`,
         `  PRODUCT_VERSION  ${PRODUCT_VERSION}`,
         `  BUILD_NUMBER     ${BUILD_NUMBER}`,
+        `  PRODUCT_PROFILE  ${PRODUCT_PROFILE}`,
         `  THEME            ${THEME}`,
         `  NODE_ENV         ${NODE_ENV === 'production'
             ? GREEN(NODE_ENV)
@@ -263,7 +286,7 @@ async function main() {
     const phase1Tasks = [
         task('deploy-common',     node,   ['scripts/deploy-common.js']),
         task('deploy-html',       node,   ['scripts/deploy-html.js']),
-        task('deploy-reporter',   node,   ['scripts/deploy-reporter.js']),
+        ...(includeReporter() ? [task('deploy-reporter', node, ['scripts/deploy-reporter.js'])] : []),
         task('deploy-embed',      node,   ['scripts/deploy-embed.js']),
     ];
 
